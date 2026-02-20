@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Scout Attendance</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --olive: #3d5a2e;
+    --olive-light: #4f7a3a;
+    --tan: #c8a96e;
+    --tan-light: #e8d5a3;
+    --cream: #f5f0e8;
+    --dark: #1a2412;
+    --white: #ffffff;
+    --red: #c0392b;
+    --green: #27ae60;
+    --blue: #2980b9;
+    --orange: #e67e22;
+    --purple: #8e44ad;
+    --gray: #95a5a6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    background-image:
+      radial-gradient(ellipse at top, #2d4520 0%, var(--dark) 60%);
+  }
+
+  /* Header */
+  .header {
+    width: 100%;
+    background: var(--olive);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+  }
+  .header-badge {
+    width: 40px; height: 40px;
+    background: var(--tan);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    color: var(--cream);
+    letter-spacing: 2px;
+  }
+  .header-text p {
+    font-size: 11px;
+    color: var(--tan-light);
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+  }
+
+  /* Scout Card */
+  .scout-card {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    margin: 20px auto 0;
+    background: var(--cream);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .scout-header {
+    background: linear-gradient(135deg, var(--olive), var(--olive-light));
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .scout-avatar {
+    width: 52px; height: 52px;
+    background: var(--tan);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    border: 2px solid var(--tan-light);
+    flex-shrink: 0;
+  }
+  .scout-info h2 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 26px;
+    color: var(--white);
+    letter-spacing: 1.5px;
+    line-height: 1;
+  }
+  .scout-info p {
+    font-size: 11px;
+    color: var(--tan-light);
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+  }
+  .scout-id {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 6px 10px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .scout-id span {
+    display: block;
+    font-size: 9px;
+    color: var(--tan-light);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .scout-id strong {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 20px;
+    color: var(--white);
+    letter-spacing: 2px;
+  }
+
+  /* Day Tabs */
+  .day-tabs {
+    display: flex;
+    background: #e8e0d0;
+    border-bottom: 1px solid #d0c8b8;
+  }
+  .day-tab {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: #888;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+  }
+  .day-tab.active {
+    color: var(--olive);
+    border-bottom-color: var(--olive);
+    background: var(--cream);
+  }
+  .day-tab small { display: block; font-size: 10px; font-weight: 400; opacity: 0.7; margin-top: 1px; }
+
+  /* Actions */
+  .actions-panel { padding: 18px; }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  .action-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn.time-in  { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+  .action-btn.break-out{ background: linear-gradient(135deg, #e67e22, #f39c12); }
+  .action-btn.break-in { background: linear-gradient(135deg, #2980b9, #3498db); }
+  .action-btn.time-out { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+
+  .action-btn.recorded {
+    opacity: 0.65;
+    cursor: default;
+  }
+  .action-btn.recorded::after {
+    content: '✓ RECORDED';
+    position: absolute;
+    right: 16px;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 1px;
+  }
+
+  .btn-icon {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .btn-content { flex: 1; text-align: left; }
+  .btn-content strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.5px;
+  }
+  .btn-content span {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,0.8);
+    margin-top: 1px;
+  }
+  .btn-time {
+    font-size: 11px;
+    color: rgba(255,255,255,0.9);
+    font-weight: 600;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  /* Log */
+  .log-section {
+    padding: 0 18px 18px;
+  }
+  .log-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #999;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .log-empty {
+    text-align: center;
+    color: #bbb;
+    font-size: 12px;
+    padding: 12px 0;
+  }
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border-left: 3px solid var(--tan);
+    font-size: 12px;
+  }
+  .log-item .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .log-item .log-action { flex: 1; font-weight: 600; color: var(--dark); }
+  .log-item .log-time { color: #888; font-size: 11px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--olive);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 1000;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Footer */
+  .footer {
+    margin-top: auto;
+    padding: 16px;
+    text-align: center;
+    color: rgba(255,255,255,0.25);
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* Confirm Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--cream);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .modal-icon { font-size: 48px; margin-bottom: 12px; }
+  .modal h3 { font-family: 'Bebas Neue', cursive; font-size: 24px; color: var(--dark); letter-spacing: 1px; }
+  .modal p { font-size: 13px; color: #666; margin: 8px 0 20px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-cancel {
+    flex: 1; padding: 12px; border: 2px solid #ddd;
+    background: white; border-radius: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: #888;
+  }
+  .modal-confirm {
+    flex: 2; padding: 12px; border: none;
+    border-radius: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; color: white;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">⚜️</div>
+  <div class="header-text">
+    <h1>Boy Scouts Attendance</h1>
+    <p>TROOP MONITORING SYSTEM</p>
+  </div>
+</div>
+
+<div class="scout-card">
+  <div class="scout-header">
+    <div class="scout-avatar">🧑‍🦱</div>
+    <div class="scout-info">
+      <h2 id="scoutName">Scout 01</h2>
+      <p id="scoutSub">BOY SCOUTS OF THE PHILIPPINES</p>
+    </div>
+    <div class="scout-id">
+      <span>ID NO.</span>
+      <strong id="scoutId">001</strong>
+    </div>
+  </div>
+
+  <!-- Day Tabs -->
+  <div class="day-tabs">
+    <div class="day-tab active" onclick="switchDay(0)">
+      FEB 21, 2026
+      <small>Day 1</small>
+    </div>
+    <div class="day-tab" onclick="switchDay(1)">
+      FEB 22, 2026
+      <small>Day 2</small>
+    </div>
+  </div>
+
+  <!-- Day 1 Panel -->
+  <div class="day-panel active" id="panel-0">
+    <div class="actions-panel">
+      <button class="action-btn time-in"  id="d0-time-in"   onclick="confirmAction(0,'time-in','Time In','🟢','Feb 21')">
+        <div class="btn-icon">🟢</div>
+        <div class="btn-content"><strong>TIME IN</strong><span>Feb 21, 2026 — Morning</span></div>
+        <div class="btn-time" id="d0-time-in-t">—</div>
+      </button>
+      <button class="action-btn break-out" id="d0-break-out" onclick="confirmAction(0,'break-out','Break Out','🟠','Feb 21')">
+        <div class="btn-icon">🟠</div>
+        <div class="btn-content"><strong>BREAK OUT</strong><span>Feb 21, 2026 — Lunch break</span></div>
+        <div class="btn-time" id="d0-break-out-t">—</div>
+      </button>
+      <button class="action-btn break-in"  id="d0-break-in"  onclick="confirmAction(0,'break-in','Break In','🔵','Feb 21')">
+        <div class="btn-icon">🔵</div>
+        <div class="btn-content"><strong>BREAK IN</strong><span>Feb 21, 2026 — After lunch</span></div>
+        <div class="btn-time" id="d0-break-in-t">—</div>
+      </button>
+      <button class="action-btn time-out"  id="d0-time-out"  onclick="confirmAction(0,'time-out','Time Out','🔴','Feb 21')">
+        <div class="btn-icon">🔴</div>
+        <div class="btn-content"><strong>TIME OUT</strong><span>Feb 21, 2026 — End of day</span></div>
+        <div class="btn-time" id="d0-time-out-t">—</div>
+      </button>
+    </div>
+    <div class="log-section">
+      <div class="log-title">Activity Log — Feb 21</div>
+      <div id="log-0" class="log-empty">No records yet</div>
+    </div>
+  </div>
+
+  <!-- Day 2 Panel -->
+  <div class="day-panel" id="panel-1">
+    <div class="actions-panel">
+      <button class="action-btn time-in"  id="d1-time-in"  onclick="confirmAction(1,'time-in','Time In','🟢','Feb 22')">
+        <div class="btn-icon">🟢</div>
+        <div class="btn-content"><strong>TIME IN</strong><span>Feb 22, 2026 — Morning</span></div>
+        <div class="btn-time" id="d1-time-in-t">—</div>
+      </button>
+      <button class="action-btn time-out" id="d1-time-out" onclick="confirmAction(1,'time-out','Time Out','🔴','Feb 22')">
+        <div class="btn-icon">🔴</div>
+        <div class="btn-content"><strong>TIME OUT</strong><span>Feb 22, 2026 — End of event</span></div>
+        <div class="btn-time" id="d1-time-out-t">—</div>
+      </button>
+    </div>
+    <div class="log-section">
+      <div class="log-title">Activity Log — Feb 22</div>
+      <div id="log-1" class="log-empty">No records yet</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">BOY SCOUTS ATTENDANCE SYSTEM • 2026</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-icon" id="modal-icon">🟢</div>
+    <h3 id="modal-title">TIME IN</h3>
+    <p id="modal-desc">Record Time In for Scout 01?</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" id="modal-confirm-btn" onclick="executeAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Recorded!</div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw5JlfrjeoyNhJSeysaLQ4ImO4qBZZqS7vZ388JrW1OvZPvgb_pb_E1tqrj2UW4KHa2Mw/exec';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentDay = 0;
+let pendingAction = null;
+
+// Get scout from URL param
+const params = new URLSearchParams(window.location.search);
+const scoutName = decodeURIComponent(params.get('name') || 'Scout 01').replace(/_/g,' ');
+const scoutNum  = scoutName.replace(/\D/g,'').padStart(3,'0') || '001';
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.getElementById('scoutName').textContent = scoutName;
+document.getElementById('scoutId').textContent   = '#' + scoutNum;
+
+// ── Day Tabs ──────────────────────────────────────────────────────────────────
+function switchDay(d) {
+  currentDay = d;
+  document.querySelectorAll('.day-tab').forEach((t,i) => t.classList.toggle('active', i===d));
+  document.querySelectorAll('.day-panel').forEach((p,i) => p.classList.toggle('active', i===d));
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+function confirmAction(day, actionId, label, icon, dateStr) {
+  const btnId = `d${day}-${actionId}`;
+  const btn = document.getElementById(btnId);
+  if (!btn || btn.classList.contains('recorded')) return;
+
+  pendingAction = {day, actionId, label, icon, dateStr, btnId};
+  document.getElementById('modal-icon').textContent = icon;
+  document.getElementById('modal-title').textContent = label.toUpperCase();
+  document.getElementById('modal-desc').textContent =
+    `Record ${label} for ${scoutName} on ${dateStr}?`;
+  const confirmBtn = document.getElementById('modal-confirm-btn');
+  const colorMap = {'time-in':'#27ae60','break-out':'#e67e22','break-in':'#2980b9','time-out':'#c0392b'};
+  confirmBtn.style.background = colorMap[actionId] || '#27ae60';
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  pendingAction = null;
+}
+
+async function executeAction() {
+  if (!pendingAction) return;
+  const {day, actionId, label, dateStr, btnId} = pendingAction;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-PH', {hour:'2-digit', minute:'2-digit', hour12:true});
+  const dateLabel = day === 0 ? 'Feb 21, 2026' : 'Feb 22, 2026';
+
+  closeModal();
+  markRecorded(btnId, timeStr);
+  addLogEntry(day, label, timeStr);
+  showToast('⏳ Saving to Google Sheets...', false);
+
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ name: scoutName, action: label, date: dateLabel, time: timeStr }),
+    });
+    showToast(`✅ ${label} saved to Google Sheets!`);
+  } catch(err) {
+    showToast(`✓ ${label} recorded at ${timeStr}`);
+  }
+}
+
+function markRecorded(btnId, timeStr) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.classList.add('recorded');
+  btn.onclick = null;
+  const timeEl = document.getElementById(btnId + '-t');
+  if (timeEl) timeEl.textContent = timeStr;
+}
+
+// ── Log ───────────────────────────────────────────────────────────────────────
+const logColors = {'Time In':'#27ae60','Break Out':'#e67e22','Break In':'#2980b9','Time Out':'#c0392b'};
+
+function addLogEntry(day, label, timeStr) {
+  const logEl = document.getElementById('log-' + day);
+  if (logEl.classList.contains('log-empty') || logEl.textContent.trim() === 'No records yet') {
+    logEl.innerHTML = '';
+    logEl.classList.remove('log-empty');
+  }
+  const div = document.createElement('div');
+  div.className = 'log-item';
+  div.style.borderLeftColor = logColors[label] || '#ccc';
+  div.innerHTML = `
+    <div class="dot" style="background:${logColors[label]||'#ccc'}"></div>
+    <div class="log-action">${label}</div>
+    <div class="log-time">${timeStr}</div>
+  `;
+  logEl.appendChild(div);
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, autoHide = true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  if (autoHide) toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+const today = new Date();
+if (today.getMonth() === 1 && today.getDate() === 22) switchDay(1);
+</script>
+</body>
+</html>
